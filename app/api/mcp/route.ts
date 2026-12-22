@@ -9,6 +9,7 @@ export const maxDuration = 60;
 // Stateless Streamable HTTP: a fresh server per request, so it runs on serverless functions with no session store.
 // The SDK serves both the 2026-07-28 protocol and 2025-era clients from this one handler.
 const mcp = createMcpHandler((ctx) => buildMcpServer(originFrom(ctx.requestInfo?.headers ?? new Headers())), {
+  maxSubscriptions: 0, // nothing to subscribe to, and an open stream would only run into the function time limit
   maxRequestBodySize: 1024 * 1024,
   onerror: (e) => console.error("MCP request error:", e.message),
 });

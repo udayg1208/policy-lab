@@ -71,7 +71,11 @@ async function guard<R extends CallToolResult>(work: () => Promise<R>): Promise<
 }
 
 export function buildMcpServer(baseUrl: string): McpServer {
-  const server = new McpServer(SERVER_INFO, { instructions: INSTRUCTIONS });
+  const server = new McpServer(SERVER_INFO, {
+    instructions: INSTRUCTIONS,
+    // The tool list is fixed. Saying so stops clients holding a stream open to wait for changes.
+    capabilities: { tools: { listChanged: false } },
+  });
 
   const policyView = (p: Policy, v: PolicyVersion): z.infer<typeof policyOut> => ({
     policy_id: p.id, name: p.name, description: p.description, department: v.department, version: v.version, status: v.status,

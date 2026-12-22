@@ -61,6 +61,18 @@ describe("protocol", () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('"protocolVersion":"2025-06-18"');
   });
+  it("offers no change notifications and never holds a subscription stream open", async () => {
+    expect(client.getServerCapabilities()?.tools?.listChanged).toBe(false);
+    const res = await POST(new Request("http://policy.test/api/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2026-07-28", "mcp-method": "subscriptions/listen" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "subscriptions/listen", params: {
+        notifications: { toolsListChanged: true },
+        _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": { name: "t", version: "1" }, "io.modelcontextprotocol/clientCapabilities": {} },
+      } }),
+    }));
+    expect(await res.text()).toContain("error"); // resolves at once instead of streaming
+  });
   it("enforces the access token when one is configured", async () => {
     process.env.MCP_ACCESS_TOKEN = "s3cret";
     try {
